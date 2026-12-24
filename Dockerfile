@@ -1,5 +1,4 @@
-# Classic builder (no BuildKit). The npm ci layer is reused while
-# package.json and the lockfile are unchanged.
+# The npm ci layer is reused while package.json and the lockfile are unchanged.
 # The runner is Alpine plus the node binary: no npm, yarn, corepack, or build cache.
 
 FROM node:22-alpine AS deps

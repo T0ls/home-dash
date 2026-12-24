@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import type { AuthSettings } from "@/lib/config";
 import { log } from "@/lib/log";
+import { isRecord, norm, str } from "@/lib/utils";
 
 export type UserConfig = {
   displayName: string;
@@ -23,11 +24,6 @@ export type CurrentUser = {
   singleUser?: boolean;
   slug?: string;
 };
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-
-const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
 
 export function parseUsers(raw: unknown): UserConfig[] {
   const list = isRecord(raw) ? raw.users : raw;
@@ -64,8 +60,6 @@ export function userSlug(user: { username?: string; displayName: string }) {
     .replace(/^[-.]+|[-.]+$/g, "");
   return base || "user";
 }
-
-const norm = (s?: string) => s?.normalize("NFC").trim().toLowerCase();
 
 export function localUser(): CurrentUser {
   return {
@@ -121,9 +115,9 @@ export async function getCurrentUser(
     .filter(Boolean);
 
   // Username first. Display names can repeat.
-  const byUsername = username ? users.find((u) => u.username && norm(u.username) === norm(username)) : undefined;
+  const byUsername = username ? users.find((u) => u.username && norm(u.username) === norm(username!)) : undefined;
   const byName = name
-    ? users.filter((u) => norm(u.displayName) === norm(name) && (!username || !u.username))
+    ? users.filter((u) => norm(u.displayName) === norm(name!) && (!username || !u.username))
     : [];
   const match = byUsername ?? (byName.length === 1 ? byName[0] : undefined);
   if (!byUsername && byName.length > 1) {

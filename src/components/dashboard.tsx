@@ -8,7 +8,7 @@ import { ServiceIcon } from "@/components/service-icon";
 import { ScanStatusButton, StatusDot, useServiceStatus } from "@/components/status-dot";
 import { UserMenu, type ClientUser } from "@/components/user-menu";
 import { cn } from "@/lib/utils";
-import type { BookmarkGroup, ServiceGroup, Settings } from "@/lib/config";
+import type { BookmarkGroup, ClientServiceGroup, Settings } from "@/lib/config";
 
 const GRID_COLS: Record<number, string> = {
   1: "lg:grid-cols-1",
@@ -55,7 +55,7 @@ export function Dashboard({
   customized = false,
 }: {
   settings: Settings;
-  groups: ServiceGroup[];
+  groups: ClientServiceGroup[];
   bookmarks: BookmarkGroup[];
   user: ClientUser | null;
   canCustomize?: boolean;

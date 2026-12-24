@@ -175,7 +175,7 @@ Header names are `auth.headers` in `settings.yaml`. A person who is missing from
 
 The folder name is the Authelia username. Set `username` so it stays stable. With no username, the folder is a slug of the display name.
 
-Those headers are trustworthy when the container is reached through nginx. Anyone who can open the port directly can send their own `Remote-Name`.
+Those headers are trustworthy only when nginx is the one sending them. Anyone who can open the port directly can send their own `Remote-User` and become any user, admin included. With Authelia on, publish the port on localhost only (`127.0.0.1:3000:3000` in `docker-compose.yml`) when nginx runs on the same host, or allow only nginx's address in the firewall when it runs elsewhere.
 
 `auth.enabled: false` stops reading headers and shows a guest, with no personal home and no Customize. It is separate from `singleUser`.
 
@@ -215,5 +215,7 @@ npm run dev
 ```
 
 The dev server is `http://localhost:43127`. The data folder is `./data` (gitignored), copied from `./config` on first start. Override it with `DATA_DIR`.
+
+`npm test` runs the unit tests (`src/**/*.test.ts`, Node's built-in runner). CI runs lint, typecheck, and tests on every push and pull request, and publishes the image only when they pass.
 
 Next.js, TypeScript, Tailwind CSS.

@@ -3,15 +3,13 @@
 import { useState, useTransition, type ChangeEvent } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { uploadBackground } from "@/app/customize/actions";
+import { fieldClass } from "@/components/shared";
 import {
   BACKGROUND_SIZE_ERROR,
   MAX_BACKGROUND_BYTES,
   backgroundLayerStyle,
   type UserBackground,
 } from "@/lib/background";
-
-const fieldClass =
-  "h-11 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-base text-white outline-none placeholder:text-white/35 focus-visible:border-sky-400/50 focus-visible:ring-3 focus-visible:ring-sky-400/30";
 
 export function BackgroundSettings({
   value,

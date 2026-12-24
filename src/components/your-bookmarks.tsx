@@ -1,23 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { fieldClass, useDragSensors } from "@/components/shared";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,9 +13,6 @@ import {
   parseUserBookmarkInput,
   type UserBookmark,
 } from "@/lib/user-bookmarks";
-
-const fieldClass =
-  "h-11 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-base text-white outline-none placeholder:text-white/35 focus-visible:border-sky-400/50 focus-visible:ring-3 focus-visible:ring-sky-400/30";
 
 export function YourBookmarks({
   bookmarks,
@@ -42,11 +25,7 @@ export function YourBookmarks({
   const [href, setHref] = useState("");
   const [icon, setIcon] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
 
   const update = (id: string, patch: Partial<UserBookmark>) => {
     onChange(

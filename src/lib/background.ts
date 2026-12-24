@@ -1,3 +1,5 @@
+import { clamp, str } from "@/lib/utils";
+
 export type UserBackground = {
   image?: string;
   blur: number;
@@ -11,12 +13,10 @@ export const BACKGROUND_TYPE_ERROR = "Use a png, jpeg, webp, gif, or avif image.
 export const BACKGROUND_SIZE_ERROR = "This image is larger than 8 MB.";
 export const BACKGROUND_EMPTY_ERROR = "Choose an image file.";
 
-function clamp(n: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, n));
-}
-
+// Same cap as bookmark links. The value is only ever shown to its owner.
 function imageValue(v: unknown) {
-  return typeof v === "string" && v.trim() ? v.trim() : undefined;
+  const s = str(v);
+  return s && s.length <= 2000 ? s : undefined;
 }
 
 function clamped(v: unknown, min: number, max: number, fallback: number) {

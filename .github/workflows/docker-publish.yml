@@ -7,13 +7,30 @@ on:
       - master
     tags:
       - "v*.*.*"
+  pull_request:
   workflow_dispatch: # Permette di lanciare l'azione manualmente dal tab Actions
 
 env:
   IMAGE_NAME: home-dash
 
 jobs:
+  # Lint, typecheck and tests on every push and PR. The image is published only if they pass.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npx next typegen && npx tsc --noEmit
+      - run: npm test
+
   build-and-push:
+    needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       # 1. Scarica il codice del repository

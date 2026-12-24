@@ -3,6 +3,7 @@ import https from "node:https";
 import { loadDashboard } from "@/lib/config";
 import { getCurrentUser } from "@/lib/users";
 import { canAccess } from "@/lib/user-home";
+import { isAutheliaPortal, isPortalRedirect } from "@/lib/status";
 
 export type StatusResult = {
   up: boolean;
@@ -13,20 +14,6 @@ export type StatusResult = {
 };
 
 const BODY_LIMIT = 8192;
-
-function isAutheliaPortal(body: string) {
-  return /SPDX-FileCopyrightText:[^\n]{0,40}Authelia/i.test(body);
-}
-
-// Forward-auth (Traefik, Nginx) answers an anonymous request with a redirect to the portal: https://auth.x/?rd=<original>.
-function isPortalRedirect(status: number, location: string | undefined) {
-  if (status < 300 || status >= 400 || !location) return false;
-  try {
-    return new URL(location, "http://x").searchParams.has("rd");
-  } catch {
-    return false;
-  }
-}
 
 // GET, not HEAD. Authelia's deny page is HTTP 200 HTML, so the status code is not enough.
 function probe(url: string, timeoutMs = 8000): Promise<StatusResult> {
