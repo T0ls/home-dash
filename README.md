@@ -2,6 +2,16 @@
 
 Start page for the services on your network. Config is YAML in a data folder, and a refresh picks up edits.
 
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/T0ls/home-dash/main?logo=semantic-release&logoColor=white&label=Last%20Updated&labelColor=black&color=0EA5E9&cacheSeconds=3600" alt="Last Updated">
+  <img src="https://img.shields.io/github/v/release/T0ls/home-dash?logo=github&label=Release&labelColor=black&color=10B981&cacheSeconds=3600" alt="Latest Release">
+  <img src="https://img.shields.io/github/actions/workflow/status/T0ls/home-dash/docker-publish.yml?branch=main&logo=githubactions&logoColor=white&label=CI&labelColor=black" alt="CI">
+  <br><br>
+  <img src="https://img.shields.io/badge/Next.js-16-0EA5E9?logo=nextdotjs&logoColor=white&labelColor=black" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-10B981?logo=docker&logoColor=white&labelColor=black" alt="Docker amd64 and arm64">
+  <img src="https://img.shields.io/github/license/T0ls/home-dash?label=License&labelColor=black&color=0EA5E9" alt="License">
+</p>
+
 A new install is single-user: one person, and no Authelia. A `settings.yaml` with no `singleUser` key is the same. Set `singleUser: false` to turn Authelia on.
 
 ![Home page with services, bookmarks, and a background](docs/home.png)
