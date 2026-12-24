@@ -6,12 +6,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import {
   DndContext,
   DragOverlay,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
   closestCenter,
-  useSensor,
-  useSensors,
   type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
@@ -20,7 +15,6 @@ import {
   SortableContext,
   arrayMove,
   rectSortingStrategy,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -29,12 +23,13 @@ import { Check, GripVertical, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BackgroundSettings } from "@/components/background-settings";
 import { ServiceIcon } from "@/components/service-icon";
+import { useDragSensors } from "@/components/shared";
 import { YourBookmarks } from "@/components/your-bookmarks";
 import { resetHome, saveHome } from "@/app/customize/actions";
 import { sameBackground, type UserBackground } from "@/lib/background";
 import { parseUserBookmarkInput, sameUserBookmarks, type UserBookmark } from "@/lib/user-bookmarks";
 import { cn } from "@/lib/utils";
-import type { Service, ServiceGroup } from "@/lib/config";
+import type { ClientService as Service, ClientServiceGroup as ServiceGroup } from "@/lib/config";
 
 type Props = {
   groups: ServiceGroup[];
@@ -311,11 +306,7 @@ export function CustomizeForm({ groups, showBookmarks = true, initial }: Props) 
   const dirty = services.dirty || serviceSections.dirty || customDirty || backgroundDirty;
   const customized = initial.customized;
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
 
   const groupOf = (id: string) => groups.find((g) => g.services.some((s) => s.id === id))?.name;
 

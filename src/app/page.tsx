@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Dashboard } from "@/components/dashboard";
 import { backgroundFromHome, backgroundLayerStyle } from "@/lib/background";
-import { ConfigError, loadDashboard, type BookmarkGroup } from "@/lib/config";
+import { ConfigError, loadDashboard, toClientGroups, type BookmarkGroup } from "@/lib/config";
 import { getCurrentUser } from "@/lib/users";
 import { toPersonalBookmarkGroup } from "@/lib/user-bookmarks";
 import {
@@ -28,7 +28,7 @@ export default async function Page() {
   const result = await loadDashboard().catch((err: Error) => err);
   if (!(result instanceof Error)) {
     const user = await getCurrentUser(result.settings.auth, result.users, result.settings.singleUser);
-    let groups = filterByAccess(result.groups, [], user).groups;
+    let groups = filterByAccess(result.groups, user);
     let bookmarks: BookmarkGroup[] = [];
     let customized = false;
     let backdrop: ReturnType<typeof backgroundLayerStyle> = null;
@@ -39,12 +39,10 @@ export default async function Page() {
       const resolved = resolveHome(
         home,
         serviceIds,
-        [],
         groups.map((g) => ({ name: g.name, ids: g.services.map((s) => s.id) })),
-        [],
       );
       customized = resolved.customized;
-      groups = applyUserHome(groups, [], resolved).groups;
+      groups = applyUserHome(groups, resolved);
       backdrop = backgroundLayerStyle(backgroundFromHome(home));
       if (result.settings.showBookmarks) {
         const personal = toPersonalBookmarkGroup(home.customBookmarks, result.settings.target);
@@ -58,7 +56,7 @@ export default async function Page() {
         )}
         <Dashboard
           settings={result.settings}
-          groups={groups}
+          groups={toClientGroups(groups)}
           bookmarks={bookmarks}
           user={user}
           canCustomize={Boolean(user?.slug)}

@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { CustomizeForm } from "@/components/customize-form";
 import { backgroundFromHome } from "@/lib/background";
-import { loadDashboard } from "@/lib/config";
+import { loadDashboard, toClientGroups } from "@/lib/config";
 import { getCurrentUser } from "@/lib/users";
 import { filterByAccess, readUserHome, resolveHome } from "@/lib/user-home";
 
@@ -14,16 +14,14 @@ export default async function CustomizePage() {
   await connection();
   const { settings, groups, users } = await loadDashboard();
   const user = await getCurrentUser(settings.auth, users, settings.singleUser);
-  const allowed = filterByAccess(groups, [], user);
-  const serviceIds = allowed.groups.flatMap((g) => g.services.map((s) => s.id));
+  const allowed = filterByAccess(groups, user);
+  const serviceIds = allowed.flatMap((g) => g.services.map((s) => s.id));
   const home = user?.slug ? await readUserHome(user.slug) : null;
   const resolved = home
     ? resolveHome(
         home,
         serviceIds,
-        [],
-        allowed.groups.map((g) => ({ name: g.name, ids: g.services.map((s) => s.id) })),
-        [],
+        allowed.map((g) => ({ name: g.name, ids: g.services.map((s) => s.id) })),
       )
     : null;
 
@@ -57,7 +55,7 @@ export default async function CustomizePage() {
             </p>
           </header>
           <CustomizeForm
-            groups={allowed.groups}
+            groups={toClientGroups(allowed)}
             showBookmarks={settings.showBookmarks}
             initial={{
               orderServices: resolved!.orderServices,

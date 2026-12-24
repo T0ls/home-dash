@@ -6,7 +6,8 @@
     "dev": "next dev --webpack -p 43127 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 43127 -H 0.0.0.0",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-transform-types --no-warnings --conditions=react-server --import ./test/alias.mjs --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

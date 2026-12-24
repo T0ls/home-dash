@@ -4,6 +4,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { parseUsers, type UserConfig } from "@/lib/users";
 import { log } from "@/lib/log";
+import { clamp, isRecord, str, strList } from "@/lib/utils";
 
 export type Service = {
   id: string;
@@ -21,6 +22,14 @@ export type ServiceGroup = {
   name: string;
   services: Service[];
 };
+
+// What the browser gets: whether a status check exists, never the internal ping URL.
+export type ClientService = Omit<Service, "ping"> & { ping: boolean };
+export type ClientServiceGroup = { name: string; services: ClientService[] };
+
+export function toClientGroups(groups: ServiceGroup[]): ClientServiceGroup[] {
+  return groups.map((g) => ({ ...g, services: g.services.map((s) => ({ ...s, ping: Boolean(s.ping) })) }));
+}
 
 export type Bookmark = {
   id: string;
@@ -137,23 +146,11 @@ async function readYaml(file: string): Promise<unknown> {
   }
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-
-const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
-
-const strList = (v: unknown) =>
-  Array.isArray(v) ? v.map(str).filter((x): x is string => Boolean(x)) : undefined;
-
 // A list of single-key maps, or one map.
 function entries(v: unknown): [string, unknown][] {
   if (Array.isArray(v)) return v.filter(isRecord).flatMap((item) => Object.entries(item));
   if (isRecord(v)) return Object.entries(v);
   return [];
-}
-
-function clamp(n: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, n));
 }
 
 function parseAuth(raw: unknown): AuthSettings {

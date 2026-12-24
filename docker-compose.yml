@@ -5,6 +5,9 @@ services:
     container_name: homepage
     restart: unless-stopped
     ports:
+      # With singleUser: false (Authelia) the app trusts the Remote-* headers, so anyone
+      # who reaches this port can claim to be any user. Then use "127.0.0.1:3000:3000"
+      # (nginx on this host) or firewall the port to nginx's address.
       - "3000:3000"
     volumes:
       # /app/data

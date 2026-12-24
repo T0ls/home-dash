@@ -47,9 +47,9 @@ export async function saveHome(selection: {
     const { dashboard, user, slug } = await requireUser();
     if (!slug || !user) return { ok: false, error: "You need to be signed in and listed in users.yaml." };
 
-    const allowed = filterByAccess(dashboard.groups, [], user);
-    const allowedServices = new Set(allowed.groups.flatMap((g) => g.services.map((s) => s.id)));
-    const allowedGroups = allowed.groups.map((g) => g.name);
+    const allowed = filterByAccess(dashboard.groups, user);
+    const allowedServices = new Set(allowed.flatMap((g) => g.services.map((s) => s.id)));
+    const allowedGroups = allowed.map((g) => g.name);
 
     const availableServices = selection.availableServices.filter((id) => allowedServices.has(id));
     const shownServices = selection.services.filter((id) => allowedServices.has(id));

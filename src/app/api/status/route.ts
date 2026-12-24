@@ -1,7 +1,9 @@
 import http from "node:http";
 import https from "node:https";
-import zlib from "node:zlib";
 import { loadDashboard } from "@/lib/config";
+import { getCurrentUser } from "@/lib/users";
+import { canAccess } from "@/lib/user-home";
+import { isAutheliaPortal, isPortalRedirect } from "@/lib/status";
 
 export type StatusResult = {
   up: boolean;
@@ -12,10 +14,6 @@ export type StatusResult = {
 };
 
 const BODY_LIMIT = 8192;
-
-function isAutheliaPortal(body: string) {
-  return /SPDX-FileCopyrightText:[^\n]{0,40}Authelia/i.test(body);
-}
 
 // GET, not HEAD. Authelia's deny page is HTTP 200 HTML, so the status code is not enough.
 function probe(url: string, timeoutMs = 8000): Promise<StatusResult> {
@@ -50,41 +48,36 @@ function probe(url: string, timeoutMs = 8000): Promise<StatusResult> {
         headers: {
           "user-agent": "Mozilla/5.0 (compatible; HomepageStatus/1.0)",
           accept: "*/*",
+          // Plain bytes, so BODY_LIMIT really caps the download and the portal check sees text.
+          "accept-encoding": "identity",
         },
       },
       (res) => {
         const status = res.statusCode ?? 0;
+        const latency = Math.round(performance.now() - start);
+        if (isPortalRedirect(status, res.headers.location)) {
+          done({ up: false, authPortal: true, status, latency });
+          res.destroy();
+          return;
+        }
         const chunks: Buffer[] = [];
         let received = 0;
-        const encoding = String(res.headers["content-encoding"] ?? "");
 
         const finish = () => {
           if (settled) return;
-          const latency = Math.round(performance.now() - start);
-          let body = Buffer.concat(chunks);
-          try {
-            if (encoding.includes("gzip")) body = zlib.gunzipSync(body);
-            else if (encoding.includes("deflate")) body = zlib.inflateSync(body);
-          } catch {
-            // Bad gzip: keep the bytes. The portal check may not match.
-          }
-          const text = body.toString("utf8");
-          if (isAutheliaPortal(text)) {
-            done({ up: false, authPortal: true, status, latency });
-          } else {
-            done({
-              up: status > 0 && status < 500,
-              status,
-              latency,
-            });
-          }
+          const text = Buffer.concat(chunks).toString("utf8");
+          done(
+            isAutheliaPortal(text)
+              ? { up: false, authPortal: true, status, latency }
+              : { up: status > 0 && status < 500, status, latency },
+          );
           res.destroy();
         };
 
         res.on("data", (chunk: Buffer) => {
-          if (received < BODY_LIMIT) chunks.push(chunk);
+          chunks.push(chunk);
           received += chunk.length;
-          if (received >= BODY_LIMIT && !encoding.includes("gzip") && !encoding.includes("deflate")) finish();
+          if (received >= BODY_LIMIT) finish();
         });
         res.on("end", finish);
         res.on("error", (err) => done({ up: false, error: err.message }));
@@ -96,12 +89,13 @@ function probe(url: string, timeoutMs = 8000): Promise<StatusResult> {
   });
 }
 
-export async function GET(request: Request) {
-  const id = new URL(request.url).searchParams.get("id");
-  const { groups } = await loadDashboard();
-  const service = groups.flatMap((g) => g.services).find((s) => s.id === id);
-  if (!service?.ping) {
-    return Response.json({ error: "Service not found or status check disabled" }, { status: 404 });
-  }
-  return Response.json(await probe(service.ping), { headers: { "cache-control": "no-store" } });
+// One call for every service this user can see, so N dots cost one request and one config read.
+export async function GET() {
+  const { groups, settings, users } = await loadDashboard();
+  const user = await getCurrentUser(settings.auth, users, settings.singleUser);
+  const services = groups.flatMap((g) => g.services).filter((s) => s.ping && canAccess(s, user));
+  const results = await Promise.all(services.map((s) => probe(s.ping!)));
+  return Response.json(Object.fromEntries(services.map((s, i) => [s.id, results[i]])), {
+    headers: { "cache-control": "no-store" },
+  });
 }
