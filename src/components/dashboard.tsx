@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ServiceIcon } from "@/components/service-icon";
-import { ScanStatusButton, StatusDot, StatusScanProvider } from "@/components/status-dot";
+import { ScanStatusButton, StatusDot, useServiceStatus } from "@/components/status-dot";
 import { UserMenu, type ClientUser } from "@/components/user-menu";
 import { cn } from "@/lib/utils";
 import type { BookmarkGroup, ServiceGroup, Settings } from "@/lib/config";
@@ -85,12 +85,10 @@ export function Dashboard({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let order = 0;
     return groups
       .map((group) => ({
         ...group,
         services: group.services
-          .map((service) => ({ ...service, order: order++ }))
           .filter(
             (s) =>
               !q ||
@@ -123,10 +121,10 @@ export function Dashboard({
   const firstMatch = filtered[0]?.services.find((s) => s.href) ?? filteredBookmarks[0]?.bookmarks[0];
   const total = groups.reduce((n, g) => n + g.services.length, 0);
   const bookmarkTotal = visibleBookmarks.reduce((n, g) => n + g.bookmarks.length, 0);
+  const status = useServiceStatus(hasStatus, settings.statusInterval);
 
   return (
-    <StatusScanProvider>
-      <TooltipProvider>
+    <TooltipProvider>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
         <div className="mb-8 flex items-center justify-between gap-4">
           <span className="truncate text-sm font-medium tracking-wide text-white/60">{settings.title}</span>
@@ -192,7 +190,7 @@ export function Dashboard({
                 </kbd>
               )}
             </form>
-            {hasStatus && <ScanStatusButton />}
+            {hasStatus && <ScanStatusButton scanning={status.scanning} onClick={status.refresh} />}
           </div>
         )}
 
@@ -256,7 +254,7 @@ export function Dashboard({
                           )}
                         </div>
                         {service.ping && (
-                          <StatusDot id={service.id} order={service.order} interval={settings.statusInterval} />
+                          <StatusDot status={status.statuses?.[service.id]} />
                         )}
                       </>
                     );
@@ -287,8 +285,7 @@ export function Dashboard({
           </div>
         )}
       </main>
-      </TooltipProvider>
-    </StatusScanProvider>
+    </TooltipProvider>
   );
 }
 

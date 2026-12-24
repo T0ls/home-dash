@@ -90,7 +90,7 @@ Groups, then services. Leave out `users` and `groups` to show a service to every
 | `users` | Authelia usernames or display names allowed to see it |
 | `groups` | Authelia groups allowed to see it |
 
-The status check runs in the container, so use an address the container can reach. A response whose body is the Authelia portal counts as offline, including HTTP 200. Any other HTTP response under 500 counts as online. Self-signed certificates are accepted. Set `ping` to an internal URL when the public address is behind Authelia.
+The status check runs in the container, so use an address the container can reach. A redirect to an auth portal (a `Location` with `?rd=`) or a response whose body is the Authelia portal counts as offline, including HTTP 200. Any other HTTP response under 500 counts as online. Self-signed certificates are accepted. Set `ping` to an internal URL when the public address is behind Authelia.
 
 ### settings.yaml
 
